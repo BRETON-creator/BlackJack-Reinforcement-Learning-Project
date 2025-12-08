@@ -58,9 +58,24 @@ def learn_Q(env, n_sims, gamma = 1, omega = 0.77, epsilon = 0.05,
             state2, action_reward, done, info = env.step(action)
     #######################################################################
             # YOUR CODE HERE
-            # Compute the learning rate and update the Q-function 
+            # Compute the learning rate and update the Q-function
 
+            # ADDED: Compute polynomial learning rate (Even-Dar & Mansour, 2003)
+            # α = 1 / N(s,a)^ω where N(s,a) is the visit count
+            alpha = 1.0 / (state_action_count[state][action] ** omega)
 
+            # ADDED: Q-learning update rule
+            # Q(s,a) ← Q(s,a) + α * [r + γ * max_a' Q(s',a') - Q(s,a)]
+            if done:
+                # ADDED: Terminal state - no future value
+                td_target = action_reward
+            else:
+                # ADDED: Non-terminal state - include discounted max future value
+                td_target = action_reward + gamma * np.max(Q[state2])
+
+            # ADDED: Temporal difference error and Q-value update
+            td_error = td_target - Q[state][action]
+            Q[state][action] += alpha * td_error
 
     #######################################################################
             # Update state and episode reward
